@@ -18,18 +18,19 @@ integer GAME_SECS   = 180;
 integer MIN_WORD    = 3;
 
 // ─── Round Data ──────────────────────────────────────────────────────
-// Letters: space-separated uppercase chars (repeats allowed; all targets
-//          must be formable from this pool with unlimited reuse).
-// Targets: pipe-separated uppercase words.
+// Letters: space-separated uppercase chars, 4–8 of them per round.
+//          Each letter can be reused freely. All target words must be
+//          spell-able using only the letters in the pool.
+// Targets: pipe-separated uppercase words (formable from the pool).
 list ROUND_LETTERS = [
-    "S A T I O N P E R L D C M U B G",
-    "T R A V E L I N G O D S B U C K",
-    "F L O W E R S H I P M A N D Y C"
+    "S T O N E R",
+    "F L A M E S",
+    "C R U S H E"
 ];
 list ROUND_TARGETS = [
-    "PERSONAL|RATION|STONE|DRIP|PETAL|BLOUSE|GRIME|CANDLE",
-    "TRAVEL|TOURING|LOCKING|STRIDE|GRIND|COLTS|RIND|GOURD",
-    "FLOWERS|DOLPHIN|PRIMAL|WANDERS|CRISPY|CROWNS|WINDY|CLAMP"
+    "STORE|STONE|NOTES|SNORE|TONES|STERN|TENOR|RENTS",
+    "FLAME|FLEAS|MALES|MEALS|LAMES|FAME|SAME|SEAL",
+    "CRUSH|CURES|USHER|RUSE|SURE|RUSH|HUES|SUCH"
 ];
 
 // ─── Detected Link Numbers ───────────────────────────────────────────
@@ -146,13 +147,19 @@ statusWhisper(key agent) {
 
 // ─── Tile Display ────────────────────────────────────────────────────
 setTiles(list letters, vector color, float alpha) {
-    integer n = llGetListLength(g_letter_links);
+    integer n    = llGetListLength(g_letter_links);
     if (n == 0) return;
-    list p = [PRIM_TEXT, llList2String(letters, 0), color, alpha];
+    integer pool = llGetListLength(letters);
+    list p;
     integer i;
-    for (i = 1; i < n; i++) {
-        p += [PRIM_LINK_TARGET, llList2Integer(g_letter_links, i),
-              PRIM_TEXT, llList2String(letters, i), color, alpha];
+    for (i = 0; i < n; i++) {
+        // Tiles beyond the pool are dimmed so they're clearly inactive
+        string  ch  = i < pool ? llList2String(letters, i) : "·";
+        vector  col = i < pool ? color                      : <0.3, 0.3, 0.3>;
+        float   al  = i < pool ? alpha                      : 0.3;
+        if (i == 0) p  = [PRIM_TEXT, ch, col, al];
+        else        p += [PRIM_LINK_TARGET, llList2Integer(g_letter_links, i),
+                          PRIM_TEXT, ch, col, al];
     }
     llSetLinkPrimitiveParamsFast(llList2Integer(g_letter_links, 0), p);
 }

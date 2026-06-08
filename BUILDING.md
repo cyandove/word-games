@@ -7,14 +7,14 @@ The game is a single linked object made of these prims:
 | Prim | Script | Description field |
 |---|---|---|
 | Root (controller) | `controller.lsl` | *(anything)* |
-| Letter tiles (×16) | `letter.lsl` | `letter` |
+| Letter tiles (up to 8) | `letter.lsl` | `letter` |
 | Submit button | `button.lsl` | `submit` |
 | Clear button | `button.lsl` | `clear` |
 | Display board | `display.lsl` | `display` |
 
 **The Description field is how the controller identifies each prim — set it exactly as shown above.**
 
-You can have more or fewer than 16 letter tiles; the controller scans for all prims with description `letter` and uses however many it finds. Rounds in `ROUND_LETTERS` use space-separated letters and assume 16 tiles — adjust the ROUND_LETTERS strings if you change the tile count.
+Each round defines its own letter pool of 4–8 letters. Build **8 tile prims** (the maximum pool size); tiles that aren't part of the current round's pool are automatically dimmed so players can see which letters are active. The controller scans for all prims with description `letter` at startup — no fixed link ordering needed.
 
 ---
 
@@ -70,14 +70,14 @@ To save cumulative lifetime scores across sessions:
 
 Edit `ROUND_LETTERS` and `ROUND_TARGETS` in `controller.lsl`. Rules:
 
-- **Letters**: 16 space-separated uppercase characters. Repeats allowed (e.g. include common vowels multiple times).
-- **Targets**: pipe-separated uppercase words. Every target word must be spell-able using only letters present in the pool (letters can be reused freely).
+- **Letters**: 4–8 space-separated uppercase characters. Each letter can be used unlimited times when forming words.
+- **Targets**: pipe-separated uppercase words. Every target must be spell-able using only the letters in that round's pool.
 - Both lists must stay the same length (one entry per round, in parallel).
 
 Example round addition:
 ```
 // In ROUND_LETTERS:
-"W O R D S M A K E I T F U N P L"
+"P L A N T S"
 // In ROUND_TARGETS:
-"WORDSMITH|FLUENT|DOMAIN|PROWL|SNAKE|TIMES|FLUTE|WORM"
+"PLANT|SLANT|PANTS|PLANS|ANTS|TAPS|SNAP|PANT"
 ```
