@@ -129,6 +129,21 @@ echoWord(integer i) {
     else           llRegionSayTo(agent, 0, "[ " + cur + " ]");
 }
 
+// Whisper the current target word slots to one player — found words revealed,
+// unfound shown as dash strings so length is visible. Call on round start and
+// whenever a player touches the controller prim mid-game.
+statusWhisper(key agent) {
+    string s = "Targets (" + (string)g_nfound + "/" +
+               (string)llGetListLength(g_targets) + " found):";
+    integer i;
+    for (i = 0; i < llGetListLength(g_targets); i++) {
+        string w = llList2String(g_targets, i);
+        if (llList2Integer(g_revealed, i)) s += "  " + w;
+        else s += "  " + llGetSubString("----------------", 0, llStringLength(w) - 1);
+    }
+    llRegionSayTo(agent, 0, s);
+}
+
 // ─── Tile Display ────────────────────────────────────────────────────
 setTiles(list letters, vector color, float alpha) {
     integer n = llGetListLength(g_letter_links);
@@ -235,9 +250,20 @@ startRound() {
     llSetTimerEvent(1.0);
     setTiles(g_letters, <1, 1, 1>, 1.0);
     sendHTML();
+
+    // Build public length hint: "8 · 6 · 5 · 4 · 5 · 6 · 5 · 6 letters"
+    string lens = "";
+    for (i = 0; i < llGetListLength(g_targets); i++) {
+        if (i > 0) lens += " · ";
+        lens += (string)llStringLength(llList2String(g_targets, i));
+    }
     llSay(0, "== Round " + (string)(g_round + 1) + ": find " +
-        (string)llGetListLength(g_targets) + " words in " +
+        (string)llGetListLength(g_targets) + " words (" + lens + " letters) in " +
         (string)(GAME_SECS / 60) + " min! ==");
+
+    // Whisper the dash-length slots to each player already in the game
+    for (i = 0; i < llGetListLength(g_pk); i++)
+        statusWhisper((key)llList2String(g_pk, i));
 }
 
 endGame(string why) {
@@ -326,8 +352,11 @@ default {
 
     touch_start(integer n) {
         integer i;
-        for (i = 0; i < n; i++)
-            ensurePlayer(llDetectedKey(i), llDetectedName(i));
+        for (i = 0; i < n; i++) {
+            key k = llDetectedKey(i);
+            ensurePlayer(k, llDetectedName(i));
+            if (g_active) statusWhisper(k); // mid-game touch = status reminder
+        }
         if (!g_active) startRound();
     }
 
