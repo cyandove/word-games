@@ -122,6 +122,13 @@ addScore(integer i, integer pts) {
     g_pscore = llListReplaceList(g_pscore, [llList2Integer(g_pscore, i) + pts], i, i);
 }
 
+echoWord(integer i) {
+    key agent = (key)llList2String(g_pk, i);
+    string cur = llList2String(g_pcur, i);
+    if (cur == "") llRegionSayTo(agent, 0, "(word cleared)");
+    else           llRegionSayTo(agent, 0, "[ " + cur + " ]");
+}
+
 // ─── Tile Display ────────────────────────────────────────────────────
 setTiles(list letters, vector color, float alpha) {
     integer n = llGetListLength(g_letter_links);
@@ -332,6 +339,7 @@ default {
             string cur = llList2String(g_pcur, i);
             if (llStringLength(cur) < 20) {
                 g_pcur = llListReplaceList(g_pcur, [cur + llList2String(p, 2)], i, i);
+                echoWord(i);
                 sendHTML();
             }
         } else if (num == MSG_SUBMIT && g_active) {
@@ -341,6 +349,7 @@ default {
             integer i = pidx((key)str);
             if (i != -1) {
                 g_pcur = llListReplaceList(g_pcur, [""], i, i);
+                echoWord(i);
                 sendHTML();
             }
         }
